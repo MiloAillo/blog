@@ -11,6 +11,7 @@ export type PostMeta = {
   categories: string[];
   summary: string;
   draft?: boolean;
+  image?: string;
 };
 
 function readMeta(file: string): PostMeta {
@@ -44,6 +45,19 @@ export function getPostBySlug(slug: string): { meta: PostMeta; content: string }
   const meta = { ...(data as Omit<PostMeta, "slug">), slug };
   if (meta.draft) return null;
   return { meta, content };
+}
+
+/**
+ * Pull the first image URL out of post body content (markdown ![alt](url)
+ * or HTML <img src="url">). Used as the link-preview image when the author
+ * hasn't set a frontmatter `image`.
+ */
+export function firstImageInBody(content: string): string | null {
+  const md = content.match(/!\[[^\]]*\]\(([^)]+)\)/);
+  if (md?.[1]) return md[1];
+  const html = content.match(/<img[^>]+src="([^"]+)"/i);
+  if (html?.[1]) return html[1];
+  return null;
 }
 
 export { formatDate } from "./format";

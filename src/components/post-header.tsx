@@ -9,6 +9,7 @@ type Props = {
   summary: string;
   date: string;
   categories: string[];
+  actions?: React.ReactNode;
 };
 
 function ArrowLeft({ size = 16 }: { size?: number }) {
@@ -31,7 +32,7 @@ function ArrowLeft({ size = 16 }: { size?: number }) {
   );
 }
 
-export default function PostHeader({ title, summary, date, categories }: Props) {
+export default function PostHeader({ title, summary, date, categories, actions }: Props) {
   const head = useRef<HTMLDivElement>(null);
   const [pinned, setPinned] = useState(false);
 
@@ -71,6 +72,7 @@ export default function PostHeader({ title, summary, date, categories }: Props) 
             ))}
           </ul>
           <span className="ml-auto shrink-0 text-xs text-[#9a9a9a]">{formatDate(date)}</span>
+          {actions && <span className="ml-2 shrink-0">{actions}</span>}
         </div>
         <hr className="mt-6 border-0 border-t border-[#dcdcdc]" />
       </div>

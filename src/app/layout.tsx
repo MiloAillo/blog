@@ -3,6 +3,8 @@ import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
 
+export const metadataBase = new URL("https://notes.milo.web.id");
+
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],

@@ -8,6 +8,7 @@ import TurndownService from "turndown";
 import { gfm } from "turndown-plugin-gfm";
 import RichEditor from "@/components/rich-editor";
 import TagPicker from "@/components/tag-picker";
+import CriticalAlert from "@/components/critical-alert";
 
 type Meta = { title: string; date: string; categories: string[]; summary: string };
 
@@ -51,8 +52,11 @@ export default function PostEditor({ slug: initialSlug }: { slug?: string }) {
   const [md, setMd] = useState("");
   const [mode, setMode] = useState<"write" | "markdown">("write");
   const [status, setStatus] = useState("");
+  const [alert, setAlert] = useState<{ title: string; message: string } | null>(null);
+  const alertMessage = useRef("");
   const [missing, setMissing] = useState(false);
   const [tagOptions, setTagOptions] = useState<string[]>([]);
+  const [saveError, setSaveError] = useState<{ message: string } | null>(null);
   const dirty = useRef(false);
   const saving = useRef(false);
   const mounted = useRef(true);
@@ -141,7 +145,8 @@ export default function PostEditor({ slug: initialSlug }: { slug?: string }) {
         return;
       }
       if (!res.ok) {
-        setStatus(data.error ?? "Save failed");
+        setSaveError({ message: data.error ?? "Save failed" });
+        setStatus("");
         dirty.current = true;
         return;
       }
@@ -164,7 +169,7 @@ export default function PostEditor({ slug: initialSlug }: { slug?: string }) {
 
   // debounced autosave
   useEffect(() => {
-    if (!ready || !dirty.current) return;
+    if (!ready || !dirty.current || saveError) return;
     const t = setTimeout(() => {
       dirty.current = false;
       save(isDraft);
@@ -203,6 +208,13 @@ export default function PostEditor({ slug: initialSlug }: { slug?: string }) {
     dirty.current = true;
   };
 
+  const dismissSaveError = () => setSaveError(null);
+
+  const retrySave = () => {
+    setSaveError(null);
+    void save(isDraft);
+  };
+
   const back = async () => {
     if (dirty.current) await save(isDraft, true);
     router.push("/admin");
@@ -230,6 +242,35 @@ export default function PostEditor({ slug: initialSlug }: { slug?: string }) {
 
   return (
     <div className="pb-28">
+      {saveError && (
+        <div
+          className="fixed top-0 left-0 right-0 z-50 bg-[#fbeaea] border border-[#b91c1c] px-4 py-3"
+          role="alert"
+        >
+          <div className="flex items-start gap-3">
+            <span className="text-[#b91c1c] font-semibold">Save failed</span>
+            <p className="flex-1 text-sm text-[#7f1d1d] leading-relaxed">
+              {saveError.message}
+            </p>
+            <div className="flex gap-2 ml-3 shrink-0">
+              <button
+                type="button"
+                onClick={retrySave}
+                className="rounded-full border border-[#b91c1c] px-3 py-1 text-xs text-[#b91c1c] hover:bg-[#b91c1c] hover:text-white transition-colors"
+              >
+                Retry
+              </button>
+              <button
+                type="button"
+                onClick={dismissSaveError}
+                className="rounded-full border border-[#b91c1c] px-3 py-1 text-xs text-[#b91c1c] hover:bg-[#b91c1c] hover:text-white transition-colors"
+              >
+                Dismiss
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       <div className="flex items-center gap-3">
         <button
           type="button"
